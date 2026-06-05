@@ -1,0 +1,863 @@
+/* =====================================================================
+   Life Dashboard — Premium Redesign
+   Inspired by Notion · Linear · Todoist · Vercel
+   ===================================================================== */
+
+/* -----------------------------------------------------------------------
+   0. Font
+   ----------------------------------------------------------------------- */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+/* -----------------------------------------------------------------------
+   1. Design Tokens — Light Mode
+   ----------------------------------------------------------------------- */
+:root {
+  /* Surfaces */
+  --bg-page:          #F8FAFC;
+  --bg-card:          #FFFFFF;
+  --bg-input:         #F8FAFC;
+  --bg-header:        #FFFFFF;
+
+  /* Borders */
+  --border:           #E2E8F0;
+  --border-focus:     #6366F1;
+
+  /* Text */
+  --text-primary:     #0F172A;
+  --text-secondary:   #64748B;
+  --text-muted:       #94A3B8;
+  --text-on-accent:   #FFFFFF;
+
+  /* Accent palette */
+  --accent:           #6366F1;
+  --accent-hover:     #4F46E5;
+  --accent-soft:      rgba(99, 102, 241, 0.08);
+  --accent-glow:      rgba(99, 102, 241, 0.25);
+
+  /* Semantic */
+  --success:          #22C55E;
+  --success-soft:     rgba(34, 197, 94, 0.10);
+  --warning:          #F59E0B;
+  --warning-soft:     rgba(245, 158, 11, 0.10);
+  --danger:           #EF4444;
+  --danger-soft:      rgba(239, 68, 68, 0.10);
+
+  /* Shadows */
+  --shadow-xs:        0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-sm:        0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md:        0 4px 12px rgba(15, 23, 42, 0.08), 0 2px 4px rgba(15, 23, 42, 0.04);
+  --shadow-hover:     0 8px 24px rgba(99, 102, 241, 0.10), 0 2px 8px rgba(15, 23, 42, 0.06);
+  --shadow-focus:     0 0 0 3px var(--accent-glow);
+
+  /* Shape */
+  --radius-xs:        6px;
+  --radius-sm:        10px;
+  --radius-md:        14px;
+  --radius-lg:        18px;
+  --radius-xl:        24px;
+  --radius-full:      9999px;
+
+  /* Spacing */
+  --gap:              0.75rem;
+  --card-pad-v:       1.1rem;
+  --card-pad-h:       1.25rem;
+
+  /* Typography */
+  --font:             'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono:        'SF Mono', 'Fira Code', ui-monospace, 'Cascadia Code', monospace;
+
+  /* Transitions */
+  --t-fast:           0.12s ease;
+  --t-base:           0.20s ease;
+  --t-slow:           0.30s ease;
+}
+
+/* -----------------------------------------------------------------------
+   2. Design Tokens — Dark Mode
+   ----------------------------------------------------------------------- */
+[data-theme="dark"] {
+  --bg-page:          #0F172A;
+  --bg-card:          #111827;
+  --bg-input:         #0F172A;
+  --bg-header:        #111827;
+
+  --border:           #1F2937;
+
+  --text-primary:     #F8FAFC;
+  --text-secondary:   #068ac7;
+  --text-muted:       #068ac7;
+
+  --accent:           #818CF8;
+  --accent-hover:     #6366F1;
+  --accent-soft:      rgba(129, 140, 248, 0.10);
+  --accent-glow:      rgba(129, 140, 248, 0.22);
+
+  --success:          #4ADE80;
+  --success-soft:     rgba(74, 222, 128, 0.10);
+  --warning:          #FCD34D;
+  --warning-soft:     rgba(252, 211, 77, 0.10);
+  --danger:           #F87171;
+  --danger-soft:      rgba(248, 113, 113, 0.10);
+
+  --shadow-xs:        0 1px 2px rgba(0, 0, 0, 0.20);
+  --shadow-sm:        0 1px 4px rgba(0, 0, 0, 0.30);
+  --shadow-md:        0 4px 16px rgba(0, 0, 0, 0.40);
+  --shadow-hover:     0 8px 28px rgba(0, 0, 0, 0.50);
+}
+
+/* -----------------------------------------------------------------------
+   3. Reset & Base
+   ----------------------------------------------------------------------- */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  height: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font);
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--text-primary);
+  background-color: var(--bg-page);
+  min-height: 100%;
+  transition: background-color var(--t-base), color var(--t-base);
+}
+
+/* -----------------------------------------------------------------------
+   4. Page Background — subtle gradient mesh
+   ----------------------------------------------------------------------- */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 70% 45% at 15% 5%,  rgba(99, 102, 241, 0.06) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 35% at 85% 95%, rgba(99, 102, 241, 0.04) 0%, transparent 50%),
+    radial-gradient(ellipse 40% 30% at 90% 10%,  rgba(34, 197, 94,  0.03) 0%, transparent 50%);
+}
+
+[data-theme="dark"] body::before {
+  background:
+    radial-gradient(ellipse 70% 45% at 15% 5%,  rgba(129, 140, 248, 0.07) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 35% at 85% 95%, rgba(129, 140, 248, 0.05) 0%, transparent 50%),
+    radial-gradient(ellipse 40% 30% at 90% 10%,  rgba(74, 222, 128,  0.03) 0%, transparent 50%);
+}
+
+/* -----------------------------------------------------------------------
+   5. Dashboard Grid
+   ----------------------------------------------------------------------- */
+.dashboard {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    "header   header   header"
+    "clock    greeting timer"
+    "todo     todo     links";
+  gap: var(--gap);
+  padding: var(--gap);
+  height: 100vh;
+  max-height: 100vh;
+}
+
+/* -----------------------------------------------------------------------
+   6. Header
+   ----------------------------------------------------------------------- */
+.dashboard-header {
+  grid-area: header;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 1.1rem;
+  background: var(--bg-header);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: background var(--t-base), border-color var(--t-base), box-shadow var(--t-base);
+}
+
+.dashboard-header h1 {
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Gradient icon dot beside title */
+.dashboard-header h1::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(135deg, #6366F1, #A78BFA);
+  display: block;
+  flex-shrink: 0;
+}
+
+/* Theme toggle — pill style */
+#theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.38rem 0.9rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  color: var(--text-secondary);
+  font-family: var(--font);
+  font-size: 0.77rem;
+  font-weight: 600;
+  cursor: pointer;
+  letter-spacing: 0.01em;
+  transition: all var(--t-fast);
+  white-space: nowrap;
+}
+
+#theme-toggle:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: var(--shadow-xs);
+  transform: translateY(-1px);
+}
+
+#theme-toggle:active { transform: translateY(0); }
+
+/* -----------------------------------------------------------------------
+   7. Widget Grid Areas
+   ----------------------------------------------------------------------- */
+#clock-widget    { grid-area: clock; }
+#greeting-widget { grid-area: greeting; }
+#timer-widget    { grid-area: timer; }
+#todo-widget     { grid-area: todo; }
+#links-widget    { grid-area: links; }
+
+/* -----------------------------------------------------------------------
+   8. Widget Cards — base
+   ----------------------------------------------------------------------- */
+.widget {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: var(--card-pad-v) var(--card-pad-h);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  overflow: hidden;
+  position: relative;
+  transition:
+    background     var(--t-base),
+    border-color   var(--t-base),
+    box-shadow     var(--t-base),
+    transform      var(--t-fast);
+}
+
+/* Faint top-edge highlight for glass depth */
+.widget::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(235, 232, 87, 0.6) 40%, transparent);
+  pointer-events: none;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  opacity: 0.8;
+}
+
+[data-theme="dark"] .widget::before {
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.04) 40%, transparent);
+}
+
+.widget:hover {
+  box-shadow: var(--shadow-hover);
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--accent) 20%, var(--border));
+}
+
+/* Widget label */
+.widget h2 {
+  font-size: 0.625rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex-shrink: 0;
+}
+
+.widget h2::before {
+  content: '';
+  width: 4px;
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  display: block;
+  flex-shrink: 0;
+}
+
+/* -----------------------------------------------------------------------
+   9. Clock Widget
+   ----------------------------------------------------------------------- */
+#clock-widget {
+  justify-content: flex-start; /* title starts at same vertical position as other widgets */
+}
+
+#clock-time {
+  font-family: var(--font-mono);
+  font-size: clamp(1.9rem, 3.5vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  /* gradient fill */
+  background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+#clock-date {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  letter-spacing: 0.01em;
+}
+
+/* -----------------------------------------------------------------------
+   10. Greeting Widget
+   ----------------------------------------------------------------------- */
+#greeting-text {
+  font-size: clamp(1rem, 2vw, 1.35rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: var(--text-primary);
+  flex: 1;
+}
+
+#name-form {
+  display: flex;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+/* -----------------------------------------------------------------------
+   11. Focus Timer Widget
+   ----------------------------------------------------------------------- */
+#timer-display {
+  font-family: var(--font-mono);
+  font-size: clamp(1.9rem, 3.5vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  background: linear-gradient(135deg, var(--accent) 0%, #A78BFA 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  flex-shrink: 0;
+}
+
+.timer-controls {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+#timer-notification {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 0.85rem;
+  background: linear-gradient(135deg, var(--accent), #A78BFA);
+  color: #fff;
+  border-radius: var(--radius-md);
+  font-size: 0.8rem;
+  font-weight: 600;
+  flex-shrink: 0;
+  animation: notif-in 0.25s ease;
+}
+
+/* JS sets style="display: block" — override to flex */
+#timer-notification[style*="block"] {
+  display: flex !important;
+}
+
+@keyframes notif-in {
+  from { opacity: 0; transform: translateY(-5px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0)   scale(1);    }
+}
+
+/* -----------------------------------------------------------------------
+   12. To-Do List Widget
+   ----------------------------------------------------------------------- */
+#todo-form {
+  display: flex;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+#todo-error {
+  font-size: 0.73rem;
+  font-weight: 500;
+  color: var(--danger);
+  background: var(--danger-soft);
+  border: 1px solid rgba(239, 68, 68, 0.18);
+  border-radius: var(--radius-xs);
+  padding: 0.3rem 0.65rem;
+  display: none;
+  flex-shrink: 0;
+}
+
+#todo-error:not(:empty) { display: block; }
+
+#todo-list {
+  list-style: none;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+/* Individual task row */
+#todo-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.42rem 0.55rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.83rem;
+  color: var(--text-primary);
+  background: transparent;
+  border: 1px solid transparent;
+  transition: background var(--t-fast), border-color var(--t-fast);
+}
+
+#todo-list li:hover {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 15%, transparent);
+}
+
+/* Task text */
+.task__text {
+  flex: 1;
+  font-weight: 450;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Completed state — success color + strikethrough */
+.task--completed .task__text {
+  text-decoration: line-through;
+  text-decoration-color: var(--success);
+  color: var(--text-muted);
+}
+
+/* Per-task action buttons */
+.task__btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.45rem;
+  border-radius: var(--radius-xs);
+  font-size: 0.69rem;
+  font-weight: 600;
+  font-family: var(--font);
+  letter-spacing: 0.01em;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all var(--t-fast);
+  white-space: nowrap;
+}
+
+/* Complete → success */
+.task__btn--complete:hover {
+  color: var(--success);
+  background: var(--success-soft);
+  border-color: rgba(34, 197, 94, 0.25);
+}
+
+/* Completed / "Undo" button */
+.task--completed .task__btn--complete {
+  color: var(--success);
+  background: var(--success-soft);
+}
+
+/* Edit → warning */
+.task__btn--edit:hover {
+  color: var(--warning);
+  background: var(--warning-soft);
+  border-color: rgba(245, 158, 11, 0.25);
+}
+
+/* Delete → danger */
+.task__btn--delete:hover {
+  color: var(--danger);
+  background: var(--danger-soft);
+  border-color: rgba(239, 68, 68, 0.25);
+}
+
+/* Save / Cancel inline edit */
+.task__btn--save:hover {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: rgba(99, 102, 241, 0.25);
+}
+
+.task__btn--cancel:hover {
+  color: var(--text-secondary);
+  background: color-mix(in srgb, var(--text-muted) 10%, transparent);
+  border-color: var(--border);
+}
+
+/* Inline edit input */
+.task__edit-input {
+  flex: 1;
+  padding: 0.3rem 0.55rem;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-xs);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-family: var(--font);
+  font-size: 0.83rem;
+  outline: none;
+  box-shadow: var(--shadow-focus);
+  transition: box-shadow var(--t-fast);
+}
+
+.task__edit-error {
+  font-size: 0.70rem;
+  color: var(--danger);
+  font-weight: 500;
+}
+
+/* -----------------------------------------------------------------------
+   13. Quick Links Widget — chip/card style
+   ----------------------------------------------------------------------- */
+#link-form {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+#link-error {
+  font-size: 0.73rem;
+  font-weight: 500;
+  color: var(--danger);
+  background: var(--danger-soft);
+  border: 1px solid rgba(239, 68, 68, 0.18);
+  border-radius: var(--radius-xs);
+  padding: 0.3rem 0.65rem;
+  display: none;
+  flex-shrink: 0;
+}
+
+#link-error:not(:empty) { display: block; }
+
+#links-list {
+  list-style: none;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+/* Link chip */
+#links-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.65rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  transition: all var(--t-fast);
+}
+
+#links-list li:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: var(--shadow-xs);
+  transform: translateX(2px);
+}
+
+#links-list a {
+  flex: 1;
+  color: var(--text-primary);
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color var(--t-fast);
+}
+
+/* Accent dot before link label */
+#links-list a::before {
+  content: '↗';
+  font-size: 0.7rem;
+  color: var(--accent);
+  margin-right: 0.3rem;
+  opacity: 0.7;
+  transition: opacity var(--t-fast);
+}
+
+#links-list li:hover a {
+  color: var(--accent);
+}
+
+#links-list li:hover a::before {
+  opacity: 1;
+}
+
+/* Delete button inside link chips */
+#links-list .btn {
+  flex-shrink: 0;
+  padding: 0.18rem 0.42rem;
+  font-size: 0.69rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: var(--radius-xs);
+  transition: all var(--t-fast);
+  cursor: pointer;
+  font-family: var(--font);
+}
+
+#links-list .btn:hover {
+  color: var(--danger);
+  background: var(--danger-soft);
+  border-color: rgba(239, 68, 68, 0.25);
+  transform: none;
+  box-shadow: none;
+}
+
+/* -----------------------------------------------------------------------
+   14. Shared Inputs
+   ----------------------------------------------------------------------- */
+input[type="text"],
+input[type="url"] {
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-family: var(--font);
+  font-size: 0.83rem;
+  line-height: 1.4;
+  outline: none;
+  width: 100%;
+  transition:
+    border-color  var(--t-fast),
+    box-shadow    var(--t-fast),
+    background    var(--t-base);
+}
+
+input[type="text"]::placeholder,
+input[type="url"]::placeholder {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+input[type="text"]:hover,
+input[type="url"]:hover {
+  border-color: var(--text-secondary);
+}
+
+input[type="text"]:focus,
+input[type="url"]:focus {
+  border-color: var(--accent);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-focus);
+}
+
+/* Flex-grown inputs inside forms */
+#name-input,
+#todo-input,
+#link-label-input,
+#link-url-input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* -----------------------------------------------------------------------
+   15. Shared Buttons
+   ----------------------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-family: var(--font);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background     var(--t-fast),
+    color          var(--t-fast),
+    border-color   var(--t-fast),
+    box-shadow     var(--t-fast),
+    transform      var(--t-fast);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-xs);
+}
+
+.btn:active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+/* Primary — filled */
+.btn--primary {
+  background: var(--accent);
+  color: var(--text-on-accent);
+  border-color: var(--accent);
+}
+
+.btn--primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+  color: var(--text-on-accent);
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+}
+
+/* Danger */
+.btn--danger {
+  color: var(--danger);
+  border-color: rgba(239, 68, 68, 0.3);
+  background: var(--danger-soft);
+}
+
+.btn--danger:hover {
+  background: var(--danger);
+  color: #fff;
+  border-color: var(--danger);
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.30);
+}
+
+/* Timer dismiss button — white on gradient bg */
+#timer-notification .btn {
+  background: rgba(255, 255, 255, 0.20);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #fff;
+  font-size: 0.72rem;
+  padding: 0.25rem 0.6rem;
+}
+
+#timer-notification .btn:hover {
+  background: rgba(255, 255, 255, 0.35);
+  border-color: rgba(255, 255, 255, 0.55);
+  color: #fff;
+  transform: none;
+}
+
+/* -----------------------------------------------------------------------
+   16. Scrollbars
+   ----------------------------------------------------------------------- */
+#todo-list,
+#links-list {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+#todo-list::-webkit-scrollbar,
+#links-list::-webkit-scrollbar { width: 3px; }
+
+#todo-list::-webkit-scrollbar-track,
+#links-list::-webkit-scrollbar-track { background: transparent; }
+
+#todo-list::-webkit-scrollbar-thumb,
+#links-list::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: var(--radius-full);
+}
+
+/* -----------------------------------------------------------------------
+   17. Responsive — tablet (≤ 960px)
+   ----------------------------------------------------------------------- */
+@media (max-width: 960px) {
+  html, body { overflow: auto; }
+
+  .dashboard {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto;
+    grid-template-areas:
+      "header   header"
+      "clock    greeting"
+      "timer    timer"
+      "todo     todo"
+      "links    links";
+    height: auto;
+    max-height: none;
+  }
+}
+
+/* -----------------------------------------------------------------------
+   18. Responsive — mobile (≤ 600px)
+   ----------------------------------------------------------------------- */
+@media (max-width: 600px) {
+  :root {
+    --gap: 0.6rem;
+    --card-pad-v: 0.9rem;
+    --card-pad-h: 1rem;
+  }
+
+  .dashboard {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "header"
+      "clock"
+      "greeting"
+      "timer"
+      "todo"
+      "links";
+  }
+
+  #link-form {
+    flex-direction: column;
+  }
+
+  .timer-controls {
+    flex-wrap: nowrap;
+  }
+}
